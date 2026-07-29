@@ -1,0 +1,42 @@
+@model LMSystem.ViewModels.BorrowViewModel
+@{
+    ViewData["Title"] = "Borrow Book";
+}
+
+<div class="page-header-row">
+    <h2><i class="bi bi-box-arrow-right me-2"></i>Borrow Book</h2>
+</div>
+
+<div class="page-card">
+    <div class="page-card-header card-header-brown">
+        <strong class="text-white">@Model.BookTitle</strong>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Create" method="post">
+            <input type="hidden" asp-for="BookId" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-lms alert-lms-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="BorrowerName" class="form-label"></label>
+                <input asp-for="BorrowerName" class="form-control" placeholder="Enter borrower name" />
+                <span asp-validation-for="BorrowerName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="BorrowerEmail" class="form-label"></label>
+                <input asp-for="BorrowerEmail" class="form-control" placeholder="Enter email address" />
+                <span asp-validation-for="BorrowerEmail" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" placeholder="Enter phone number" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn-lms-primary me-2">Confirm Borrow</button>
+            <a asp-action="Index" asp-controller="Books" class="btn-lms-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,53 @@
+@model LMSystem.Models.Book
+@{
+    ViewData["Title"] = "Book Details";
+}
+
+<div class="page-header-row">
+    <h2><i class="bi bi-eye me-2"></i>Book Details</h2>
+    <a asp-action="Index" class="btn-lms-secondary">Back to List</a>
+</div>
+
+<div class="page-card">
+    <div class="page-card-header card-header-brown">
+        <h4 class="mb-0 text-white">@Model.Title</h4>
+    </div>
+    <div class="page-card-body">
+        <dl class="row detail-list mb-0">
+            <dt class="col-sm-3">Book ID</dt>
+            <dd class="col-sm-9"><span class="badge-lms badge-borrowed">@Model.BookId</span></dd>
+
+            <dt class="col-sm-3">Title</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+
+            <dt class="col-sm-3">Author</dt>
+            <dd class="col-sm-9">@Model.Author</dd>
+
+            <dt class="col-sm-3">ISBN</dt>
+            <dd class="col-sm-9"><span class="isbn-tag">@Model.ISBN</span></dd>
+
+            <dt class="col-sm-3">Published Date</dt>
+            <dd class="col-sm-9">@Model.PublishedDate.ToString("yyyy-MM-dd")</dd>
+
+            <dt class="col-sm-3">Availability</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsAvailable)
+                {
+                    <span class="badge-lms badge-available">Available</span>
+                }
+                else
+                {
+                    <span class="badge-lms badge-borrowed">Currently Borrowed</span>
+                }
+            </dd>
+        </dl>
+    </div>
+    <div class="page-card-body border-top pt-3">
+        <a asp-action="Edit" asp-route-id="@Model.BookId" class="btn-lms-primary me-2">Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.BookId" class="btn-lms-sm btn-lms-danger me-2">Delete</a>
+        @if (Model.IsAvailable)
+        {
+            <a asp-controller="Borrow" asp-action="Create" asp-route-bookId="@Model.BookId" class="btn-lms-sm btn-lms-sage">Borrow</a>
+        }
+    </div>
+</div>

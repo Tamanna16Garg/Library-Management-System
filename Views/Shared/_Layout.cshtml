@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Library Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/LMSystem.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="bg-shapes" aria-hidden="true">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <header>
+        <nav class="navbar navbar-expand-md lms-navbar">
+            <div class="container-fluid lms-container">
+                <a class="navbar-brand lms-brand" asp-controller="Books" asp-action="Index">
+                    <span class="brand-icon"><i class="bi bi-book"></i></span>
+                    <span class="brand-text">Library Management System</span>
+                </a>
+                <button class="navbar-toggler lms-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+                        aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMain">
+                    <ul class="navbar-nav mx-auto lms-nav-links">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Books" asp-action="Index">
+                                <i class="bi bi-grid-1x2"></i> Books
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Books" asp-action="Create">
+                                <i class="bi bi-plus-circle"></i> Add Book
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="navbar-actions">
+                        <span class="admin-badge"><i class="bi bi-person-circle"></i> Admin Portal</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="lms-container py-4">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="lms-footer">
+        <div class="lms-container text-center">
+            <span class="footer-flourish">✦</span>
+            <p>&copy; 2026 - Library Management System (LMSystem) <i class="bi bi-heart-fill footer-heart"></i></p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

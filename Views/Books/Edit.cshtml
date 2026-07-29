@@ -1,0 +1,74 @@
+@model LMSystem.Models.Book
+@{
+    ViewData["Title"] = "Edit Book";
+}
+
+<div class="page-header-row">
+    <h2><i class="bi bi-pencil me-2"></i>Edit Book</h2>
+    <a asp-action="Index" class="btn-lms-secondary">Cancel</a>
+</div>
+
+<div class="page-card">
+    <div class="page-card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="BookId" />
+            <input type="hidden" asp-for="IsAvailable" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-lms alert-lms-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Book ID</label>
+                <input class="form-control" value="@Model.BookId" readonly disabled />
+                <small class="text-muted">Book ID cannot be modified.</small>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Author" class="form-label"></label>
+                <input asp-for="Author" class="form-control" />
+                <span asp-validation-for="Author" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ISBN" class="form-label"></label>
+                <input asp-for="ISBN" class="form-control" />
+                <span asp-validation-for="ISBN" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PublishedDate" class="form-label"></label>
+                <input asp-for="PublishedDate" class="form-control" type="date" />
+                <span asp-validation-for="PublishedDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Availability</label>
+                <div>
+                    @if (Model.IsAvailable)
+                    {
+                        <span class="badge-lms badge-available">Available</span>
+                    }
+                    else
+                    {
+                        <span class="badge-lms badge-borrowed">Currently Borrowed</span>
+                    }
+                </div>
+                <small class="text-muted">Availability is managed through borrow/return actions.</small>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn-lms-primary">Save Changes</button>
+                <a asp-action="Index" class="btn-lms-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

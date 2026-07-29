@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Book Already Returned";
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+<div class="error-page text-info">
+    <h1>Book Already Returned</h1>
+    <p class="lead">
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            @errorMessage
+        }
+        else
+        {
+            <text>The borrow record for this book has already been returned.</text>
+        }
+    </p>
+    <a asp-action="Index" asp-controller="Books" class="btn-lms-primary">Back to Book List</a>
+</div>

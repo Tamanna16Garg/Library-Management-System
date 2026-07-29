@@ -1,0 +1,55 @@
+@model LMSystem.Models.Book
+@{
+    ViewData["Title"] = "Delete Book";
+}
+
+<div class="page-header-row">
+    <h2><i class="bi bi-trash me-2"></i>Delete Book</h2>
+    <a asp-action="Index" class="btn-lms-secondary">Cancel</a>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-lms alert-lms-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="page-card">
+    <div class="page-card-header" style="background: var(--pink);">
+        <h4 class="mb-0" style="color: var(--pink-dark);">Confirm Deletion</h4>
+    </div>
+    <div class="page-card-body">
+        <div class="delete-warning">
+            <strong>Warning!</strong> Are you sure you want to permanently delete this book? This action cannot be undone.
+        </div>
+
+        <dl class="row detail-list mb-4">
+            <dt class="col-sm-3">Book ID</dt>
+            <dd class="col-sm-9">@Model.BookId</dd>
+            <dt class="col-sm-3">Title</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+            <dt class="col-sm-3">Author</dt>
+            <dd class="col-sm-9">@Model.Author</dd>
+            <dt class="col-sm-3">ISBN</dt>
+            <dd class="col-sm-9"><span class="isbn-tag">@Model.ISBN</span></dd>
+            <dt class="col-sm-3">Published Date</dt>
+            <dd class="col-sm-9">@Model.PublishedDate.ToString("yyyy-MM-dd")</dd>
+            <dt class="col-sm-3">Availability</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsAvailable)
+                {
+                    <span class="badge-lms badge-available">Available</span>
+                }
+                else
+                {
+                    <span class="badge-lms badge-borrowed">Borrowed</span>
+                }
+            </dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="BookId" />
+            <button type="submit" class="btn-lms-sm btn-lms-danger me-2">Confirm Delete</button>
+            <a asp-action="Index" class="btn-lms-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

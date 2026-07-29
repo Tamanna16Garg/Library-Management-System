@@ -1,0 +1,336 @@
+@model LMSystem.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var books = Model.Books;
+}
+
+<div class="dashboard-page">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-lms alert-lms-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-lms alert-lms-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Welcome -->
+    <div class="dashboard-header">
+        <div class="dashboard-header-text">
+            <p class="dashboard-greeting">Welcome back, Admin</p>
+            <h1 class="dashboard-title">Library Management System</h1>
+            <p class="dashboard-subtitle">Manage books, borrowing, and returns from one place.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-lms-primary">
+            <i class="bi bi-plus-lg me-1"></i> Add New Book
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-brown">
+            <div class="stat-icon"><i class="bi bi-book"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">@Model.TotalBooks</span>
+                <span class="stat-label">Total Books</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card-sage">
+            <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">@Model.AvailableBooks</span>
+                <span class="stat-label">Available</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card-pink">
+            <div class="stat-icon"><i class="bi bi-arrow-left-right"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">@Model.BorrowedBooks</span>
+                <span class="stat-label">Borrowed</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card-lavender">
+            <div class="stat-icon"><i class="bi bi-people"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">@Model.TotalMembers</span>
+                <span class="stat-label">Members</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle row: Activity + Quick Actions -->
+    <div class="dashboard-middle-row">
+        <div class="panel-card">
+            <div class="panel-header">
+                <h3><i class="bi bi-clock-history me-2"></i>Recent Activity</h3>
+            </div>
+            <div class="panel-body">
+                @if (!Model.RecentActivities.Any())
+                {
+                    <p class="panel-empty">No recent activity yet.</p>
+                }
+                else
+                {
+                    <ul class="activity-list">
+                        @foreach (var activity in Model.RecentActivities)
+                        {
+                            <li class="activity-item">
+                                <span class="activity-dot activity-dot-@activity.ActivityType"></span>
+                                <div class="activity-text">
+                                    <span>@activity.Message</span>
+                                    <small>@activity.Timestamp.ToString("MMM dd, yyyy · HH:mm")</small>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <h3><i class="bi bi-lightning me-2"></i>Quick Actions</h3>
+            </div>
+            <div class="panel-body">
+                <div class="quick-actions">
+                    <a asp-action="Create" class="quick-action-btn">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Add Book</span>
+                    </a>
+                    <a asp-action="Index" class="quick-action-btn">
+                        <i class="bi bi-grid"></i>
+                        <span>View Catalog</span>
+                    </a>
+                    @if (Model.UpcomingReturns.Any())
+                    {
+                        <a asp-controller="Borrow" asp-action="Return" asp-route-borrowRecordId="@Model.UpcomingReturns.First().BorrowRecordId" class="quick-action-btn">
+                            <i class="bi bi-arrow-return-left"></i>
+                            <span>Process Return</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="quick-action-btn quick-action-disabled">
+                            <i class="bi bi-arrow-return-left"></i>
+                            <span>No Returns Pending</span>
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Returns -->
+    @if (Model.UpcomingReturns.Any())
+    {
+        <div class="panel-card mb-4">
+            <div class="panel-header">
+                <h3><i class="bi bi-calendar-event me-2"></i>Upcoming Returns</h3>
+                <span class="panel-badge">@Model.UpcomingReturns.Count active</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table lms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Borrower</th>
+                            <th>Borrowed On</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.UpcomingReturns)
+                        {
+                            <tr>
+                                <td class="fw-medium">@item.BookTitle</td>
+                                <td>@item.BorrowerName</td>
+                                <td>@item.BorrowDate.ToString("yyyy-MM-dd")</td>
+                                <td class="text-end">
+                                    <a asp-controller="Borrow" asp-action="Return" asp-route-borrowRecordId="@item.BorrowRecordId" class="btn btn-lms-sm btn-lms-sage">
+                                        <i class="bi bi-arrow-return-left"></i> Return
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <!-- Books Catalog -->
+    @if (!books.Any())
+    {
+        <div class="panel-card">
+            <div class="panel-body text-center py-5">
+                <i class="bi bi-book display-4 text-muted mb-3 d-block"></i>
+                <h4 class="text-muted">No books in the catalog yet</h4>
+                <p class="text-muted mb-4">Get started by adding your first book to the library.</p>
+                <a asp-action="Create" class="btn btn-lms-primary">Add Your First Book</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="panel-card catalog-card">
+            <div class="panel-header catalog-header">
+                <h3><i class="bi bi-journal-text me-2"></i>Available Books (@books.Count)</h3>
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="bookSearch" class="search-input" placeholder="Search books..." autocomplete="off" />
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table lms-table mb-0" id="booksTable">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>ISBN</th>
+                            <th>Published</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in books)
+                        {
+                            var colorIndex = Math.Abs(item.Title.GetHashCode()) % 6;
+                            <tr class="book-row" data-search="@($"{item.Title} {item.Author} {item.ISBN}".ToLower())">
+                                <td>
+                                    <div class="book-title-cell">
+                                        <span class="book-thumb book-thumb-@colorIndex"><i class="bi bi-book-half"></i></span>
+                                        <span class="fw-medium">@item.Title</span>
+                                    </div>
+                                </td>
+                                <td>@item.Author</td>
+                                <td><span class="isbn-tag">@item.ISBN</span></td>
+                                <td>@item.PublishedDate.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    @if (item.IsAvailable)
+                                    {
+                                        <span class="badge-lms badge-available">Available</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-lms badge-borrowed">Borrowed</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="action-icons">
+                                        <a asp-action="Details" asp-route-id="@item.BookId" class="action-btn" title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.BookId" class="action-btn" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.BookId" class="action-btn action-btn-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                        @if (item.IsAvailable)
+                                        {
+                                            <a asp-controller="Borrow" asp-action="Create" asp-route-bookId="@item.BookId" class="action-btn action-btn-borrow" title="Borrow">
+                                                <i class="bi bi-box-arrow-right"></i>
+                                            </a>
+                                        }
+                                        else if (item.ActiveBorrowRecordId.HasValue)
+                                        {
+                                            <a asp-controller="Borrow" asp-action="Return" asp-route-borrowRecordId="@item.ActiveBorrowRecordId" class="action-btn action-btn-return" title="Return">
+                                                <i class="bi bi-arrow-return-left"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="catalog-footer">
+                <span id="bookCountText">Showing 1 to @books.Count of @books.Count books</span>
+                <div class="pagination-lms" id="bookPagination"></div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('bookSearch');
+            const rows = document.querySelectorAll('#booksTable .book-row');
+            const countText = document.getElementById('bookCountText');
+            const pageSize = 5;
+            let currentPage = 1;
+            let filteredRows = Array.from(rows);
+
+            function renderPage() {
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+                const visible = filteredRows.slice(start, end);
+
+                rows.forEach(r => r.style.display = 'none');
+                visible.forEach(r => r.style.display = '');
+
+                if (countText) {
+                    const total = filteredRows.length;
+                    if (total === 0) {
+                        countText.textContent = 'Showing 0 of 0 books';
+                    } else {
+                        countText.textContent = `Showing ${start + 1} to ${Math.min(end, total)} of ${total} books`;
+                    }
+                }
+
+                renderPagination();
+            }
+
+            function renderPagination() {
+                const container = document.getElementById('bookPagination');
+                if (!container) return;
+
+                const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+                container.innerHTML = '';
+
+                const prev = document.createElement('button');
+                prev.className = 'page-btn';
+                prev.innerHTML = '<i class="bi bi-chevron-left"></i>';
+                prev.disabled = currentPage === 1;
+                prev.onclick = () => { currentPage--; renderPage(); };
+                container.appendChild(prev);
+
+                for (let i = 1; i <= totalPages; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+                    btn.textContent = i;
+                    btn.onclick = () => { currentPage = i; renderPage(); };
+                    container.appendChild(btn);
+                }
+
+                const next = document.createElement('button');
+                next.className = 'page-btn';
+                next.innerHTML = '<i class="bi bi-chevron-right"></i>';
+                next.disabled = currentPage === totalPages;
+                next.onclick = () => { currentPage++; renderPage(); };
+                container.appendChild(next);
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    const q = this.value.toLowerCase().trim();
+                    filteredRows = Array.from(rows).filter(r => r.dataset.search.includes(q));
+                    currentPage = 1;
+                    renderPage();
+                });
+            }
+
+            if (rows.length) renderPage();
+        })();
+    </script>
+}
